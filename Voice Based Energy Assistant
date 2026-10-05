@@ -1,0 +1,70 @@
+import speech_recognition as sr
+import pyttsx3
+
+# Initialize voice engine
+engine = pyttsx3.init()
+recognizer = sr.Recognizer()
+
+# Energy-saving suggestions
+suggestions = {
+    "light": "Switch off lights when they are not required and use LED bulbs.",
+    "fan": "Switch off fans when leaving the room and use them at an appropriate speed.",
+    "ac": "Set the AC temperature around 24 to 26 degrees Celsius and keep doors and windows closed.",
+    "computer": "Turn off your computer when it is not being used and avoid unnecessary standby power.",
+    "refrigerator": "Avoid opening the refrigerator frequently and check that the door is properly closed.",
+    "electricity": "Switch off unused appliances and avoid leaving devices on standby."
+}
+
+def speak(text):
+    print("Assistant:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def get_voice_input():
+    with sr.Microphone() as source:
+        print("Listening...")
+        recognizer.adjust_for_ambient_noise(source)
+        audio = recognizer.listen(source)
+
+    try:
+        text = recognizer.recognize_google(audio)
+        print("You:", text)
+        return text.lower()
+    except:
+        speak("Sorry, I could not understand you.")
+        return ""
+
+def get_suggestion(query):
+    for keyword in suggestions:
+        if keyword in query:
+            return suggestions[keyword]
+
+    return "Save electricity by switching off unused appliances and using energy-efficient devices."
+
+# Main program
+speak("Welcome to the Voice Based Energy Assistant.")
+
+while True:
+    print("\n1. Voice Input")
+    print("2. Text Input")
+    print("3. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        query = get_voice_input()
+
+    elif choice == "2":
+        query = input("You: ").lower()
+
+    elif choice == "3":
+        speak("Thank you for using the Energy Assistant.")
+        break
+
+    else:
+        print("Invalid choice.")
+        continue
+
+    if query:
+        response = get_suggestion(query)
+        speak(response)
